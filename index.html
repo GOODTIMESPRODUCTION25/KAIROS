@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KAIROS | Final Production Build</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+
+    <style>
+        [x-cloak] { display: none !important; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #020617; color: #f8fafc; overflow-x: hidden; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        .glass { background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+    </style>
+</head>
+
+<body x-data="{ 
+    showIntro: true,
+    selectedProject: null,
+    searchQuery: '',
+    newIdea: '',
+    chatMessage: '',
+    projects: [
+        { id: 1, title: 'Neural-Sync Audio', tags: ['AI_SYSTEM'], chats: [{user: 'SYSTEM', msg: 'Node initialized.'}] },
+        { id: 2, title: 'SQL Ghost', tags: ['DATA_STRUCT'], chats: [{user: 'ADMIN', msg: 'Welcome to the hub.'}] }
+    ],
+    get filteredProjects() {
+        return this.searchQuery === '' ? this.projects : this.projects.filter(p => p.title.toLowerCase().includes(this.searchQuery.toLowerCase()));
+    }
+}">
+
+    <div class="fixed inset-0 -z-10 bg-slate-950"></div>
+
+    <div x-show="showIntro" x-cloak class="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4">
+        <div class="max-w-md w-full glass p-10 rounded-3xl text-center">
+            <h2 class="text-4xl font-extrabold tracking-tighter mb-4 italic">KAIROS</h2>
+            <p class="text-slate-400 text-sm mb-8">Capturing ideas before the 'Blackhole' of procrastination takes them.</p>
+            <button @click="showIntro = false" class="w-full py-4 bg-cyan-600 text-white font-bold rounded-lg uppercase tracking-widest text-xs">Initialize Lobby</button>
+        </div>
+    </div>
+
+    <div class="max-w-5xl mx-auto px-6 py-12">
+        <header class="mb-12 border-b border-white/10 pb-6">
+            <h1 class="text-2xl font-black tracking-[0.3em] italic">KAIROS</h1>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
+            <div>
+                <label class="text-[10px] mono text-slate-500 uppercase tracking-widest">Search Groups</label>
+                <input type="text" x-model="searchQuery" placeholder="Search..." class="w-full bg-transparent border-b border-slate-800 p-2 focus:border-cyan-500 outline-none">
+            </div>
+            <div>
+                <label class="text-[10px] mono text-slate-500 uppercase tracking-widest">New Discussion Group</label>
+                <div class="flex">
+                    <input type="text" x-model="newIdea" placeholder="Group Name..." class="flex-1 bg-transparent border-b border-slate-800 p-2 focus:border-emerald-500 outline-none">
+                    <button @click="if(newIdea) { projects.unshift({ id: Date.now(), title: newIdea, tags: ['NEW'], chats: [] }); newIdea = '' }" class="text-emerald-500 font-bold ml-2">ADD+</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <template x-for="project in filteredProjects" :key="project.id">
+                <div @click="selectedProject = project" class="glass p-6 rounded-xl cursor-pointer hover:border-cyan-500 transition-all">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-bold uppercase" x-text="project.title"></h3>
+                        <span class="text-[10px] text-cyan-500 mono" x-text="project.chats.length + ' LOGS'"></span>
+                    </div>
+                    <p class="text-xs text-slate-500 uppercase tracking-widest">Click to enter chatbox -></p>
+                </div>
+            </template>
+        </div>
+    </div>
+
+    <div x-show="selectedProject" x-cloak class="fixed inset-0 z-[110] flex justify-end">
+        <div class="fixed inset-0 bg-black/60" @click="selectedProject = null"></div>
+        <div class="relative w-full max-w-lg bg-slate-900 h-full flex flex-col shadow-2xl border-l border-white/10">
+            
+            <div class="p-6 border-b border-white/5 flex justify-between items-center bg-slate-800/50">
+                <h2 class="text-xl font-bold uppercase tracking-tight" x-text="selectedProject ? selectedProject.title : ''"></h2>
+                <button @click="selectedProject = null" class="text-xs border border-white/20 px-3 py-1 rounded">CLOSE</button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-6 space-y-4">
+                <template x-if="selectedProject">
+                    <template x-for="chat in selectedProject.chats">
+                        <div class="bg-white/5 p-3 rounded border border-white/5">
+                            <span class="text-[10px] text-cyan-400 mono block mb-1" x-text="chat.user"></span>
+                            <p class="text-sm text-slate-300" x-text="chat.msg"></p>
+                        </div>
+                    </template>
+                </template>
+            </div>
+
+            <div class="p-6 border-t border-white/5 bg-slate-950">
+                <div class="flex gap-2">
+                    <input type="text" x-model="chatMessage" @keydown.enter="if(chatMessage) { selectedProject.chats.push({user: 'END_USER', msg: chatMessage}); chatMessage = '' }" placeholder="Type a message..." class="flex-1 bg-slate-800 p-3 rounded text-sm outline-none focus:ring-1 ring-cyan-500">
+                    <button @click="if(chatMessage) { selectedProject.chats.push({user: 'END_USER', msg: chatMessage}); chatMessage = '' }" class="bg-cyan-600 px-4 rounded text-xs font-bold">SEND</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
